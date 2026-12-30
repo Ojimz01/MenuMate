@@ -27,15 +27,17 @@ function Hero() {
         </div>
 
         <div className="hero-visual">
-          <SmartImage
-            src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1200&q=84"
-            alt="A colourful freshly prepared meal"
-            className="hero-image"
-            loading="eager"
-            width="1200"
-            height="900"
-            fetchPriority="high"
-          />
+          <div className="hero-image-frame">
+            <SmartImage
+              src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1200&q=84"
+              alt="A colourful freshly prepared meal"
+              className="hero-image"
+              loading="eager"
+              width="1200"
+              height="900"
+              fetchPriority="high"
+            />
+          </div>
           <div className="hero-order-note">
             <span>01</span>
             <p>Choose a meal, add it to your cart and review your order.</p>
