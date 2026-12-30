@@ -8,12 +8,15 @@ import MenuSection from './components/MenuSection'
 import About from './components/About'
 import Footer from './components/Footer'
 import Cart from './components/Cart'
+import Checkout from './components/Checkout'
+import { savePendingOrder } from './services/orderService'
 import './App.css'
 
 function App() {
   const [activeCategory, setActiveCategory] = useState('All')
   const [cartItems, setCartItems] = useState([])
   const [isCartOpen, setIsCartOpen] = useState(false)
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false)
 
   function addToCart(item) {
     if (!item.available) return
@@ -66,6 +69,25 @@ function App() {
     0
   )
 
+  function openCheckout() {
+    setIsCartOpen(false)
+    setIsCheckoutOpen(true)
+  }
+
+  function submitOrderRequest(orderRequest) {
+    return savePendingOrder(orderRequest)
+  }
+
+  if (isCheckoutOpen) {
+    return (
+      <Checkout
+        items={cartItems}
+        onBack={() => setIsCheckoutOpen(false)}
+        onSubmitOrder={submitOrderRequest}
+      />
+    )
+  }
+
   return (
     <div className="app">
       <Navbar
@@ -94,6 +116,7 @@ function App() {
           onIncrease={increaseQuantity}
           onDecrease={decreaseQuantity}
           onRemove={removeFromCart}
+          onCheckout={openCheckout}
         />
       )}
     </div>

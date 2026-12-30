@@ -171,6 +171,18 @@
   line-height: 1.5;
 }
 
+.checkout-button {
+  width: 100%;
+  margin-top: 18px;
+  padding: 13px 20px;
+  border: none;
+  border-radius: 25px;
+  background: var(--color-primary);
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+}
+
 .cart-empty {
   flex: 1;
   display: flex;

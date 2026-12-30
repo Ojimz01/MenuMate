@@ -5,7 +5,14 @@ function formatPrice(price) {
   return `₦${price.toLocaleString('en-NG')}`
 }
 
-function Cart({ items, onClose, onIncrease, onDecrease, onRemove }) {
+function Cart({
+  items,
+  onClose,
+  onIncrease,
+  onDecrease,
+  onRemove,
+  onCheckout,
+}) {
   const subtotal = items.reduce(
     (total, item) => total + item.price * item.quantity,
     0
@@ -114,7 +121,14 @@ function Cart({ items, onClose, onIncrease, onDecrease, onRemove }) {
                 <span>Subtotal</span>
                 <strong>{formatPrice(subtotal)}</strong>
               </div>
-              <p>Final total and availability are confirmed at checkout.</p>
+              <p>Delivery fee is pending configuration.</p>
+              <button
+                type="button"
+                className="checkout-button"
+                onClick={onCheckout}
+              >
+                Proceed to checkout
+              </button>
             </footer>
           </>
         )}
