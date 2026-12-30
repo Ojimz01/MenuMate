@@ -1,16 +1,36 @@
-# React + Vite
+# MenuMate
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + Vite restaurant menu, cart and delivery checkout experience.
 
-Currently, two official plugins are available:
+## Development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev
+```
 
-## React Compiler
+## Validation
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm run lint
+npm run build
+```
 
-## Expanding the ESLint configuration
+## Current architecture
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- Menu data is stored in `src/data/menuItems.js`.
+- Cart state is centralized in `App.jsx`.
+- Cart items persist in localStorage with validation.
+- Checkout uses a hash route (`#checkout`) and reuses current cart data.
+- Pending order requests are stored locally for this frontend milestone.
+- Payment and restaurant submission require a server/backend integration.
+- Delivery fees require a configured pricing rule.
+
+## Production limitations
+
+- No verified payment provider is connected.
+- No restaurant order endpoint is connected.
+- No server-side order total calculation.
+- No delivery assignment or tracking.
+- No customer order history backend.
+- Contact details and opening hours must be supplied by the restaurant before publication.

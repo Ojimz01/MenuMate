@@ -207,6 +207,16 @@
   font-size: 26px;
 }
 
+.cart-empty-icon svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .cart-empty h3 {
   margin-bottom: 10px;
   font-size: 25px;

@@ -1,51 +1,49 @@
+import { useEffect, useRef, useState } from 'react'
+import { menuItems } from '../data/menuItems'
+import SmartImage from './SmartImage'
 import './MenuSection.css'
 
-const menuItems = [
-  {
-    id: 1,
-    name: 'Grilled Chicken Rice',
-    description: 'Seasoned grilled chicken served with fragrant rice.',
-    price: 8500,
-    category: 'Main Meals',
-    image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800',
-    available: true,
-  },
-  {
-    id: 2,
-    name: 'Creamy Alfredo Pasta',
-    description: 'Rich creamy pasta with herbs and parmesan.',
-    price: 7000,
-    category: 'Main Meals',
-    image: 'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=800',
-    available: true,
-  },
-  {
-    id: 3,
-    name: 'Classic Pancakes',
-    description: 'Fluffy pancakes served with fresh toppings.',
-    price: 4500,
-    category: 'Breakfast',
-    image: 'https://images.unsplash.com/photo-1528207776546-365bb710ee93?w=800',
-    available: true,
-  },
-  {
-    id: 4,
-    name: 'Chocolate Cake',
-    description: 'A soft chocolate cake for a sweet finish.',
-    price: 4000,
-    category: 'Desserts',
-    image: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=800',
-    available: false,
-  },
-]
+function MenuSection({
+  activeCategory,
+  searchQuery,
+  onClearSearch,
+  onAddToCart,
+}) {
+  const [addedItemId, setAddedItemId] = useState(null)
+  const feedbackTimer = useRef(null)
+  const normalizedQuery = searchQuery.trim().toLowerCase()
 
-function MenuSection({ activeCategory, onAddToCart }) {
-  const filteredItems =
-    activeCategory === 'All'
-      ? menuItems
-      : menuItems.filter(
-          (item) => item.category === activeCategory
-        )
+  useEffect(
+    () => () => {
+      if (feedbackTimer.current) {
+        window.clearTimeout(feedbackTimer.current)
+      }
+    },
+    []
+  )
+
+  const filteredItems = menuItems.filter((item) => {
+    const categoryMatches =
+      activeCategory === 'All' || item.category === activeCategory
+    const searchMatches =
+      !normalizedQuery ||
+      `${item.name} ${item.description} ${item.category}`
+        .toLowerCase()
+        .includes(normalizedQuery)
+    return categoryMatches && searchMatches
+  })
+
+  function handleAdd(item) {
+    onAddToCart(item)
+    setAddedItemId(item.id)
+    if (feedbackTimer.current) {
+      window.clearTimeout(feedbackTimer.current)
+    }
+    feedbackTimer.current = window.setTimeout(
+      () => setAddedItemId(null),
+      1400
+    )
+  }
 
   return (
     <section className="menu-section">
@@ -54,19 +52,36 @@ function MenuSection({ activeCategory, onAddToCart }) {
           <span className="section-label">MADE WITH CARE</span>
 
           <h2>
-            {activeCategory === 'All'
-              ? 'Our favourites'
-              : activeCategory}
+            {normalizedQuery
+              ? 'Search results'
+              : activeCategory === 'All'
+                ? 'Our favourites'
+                : activeCategory}
           </h2>
 
-          <p>Good ingredients. Beautiful flavours. Made fresh.</p>
+          <p>
+            {normalizedQuery
+              ? `Meals matching “${searchQuery.trim()}”`
+              : 'Good ingredients. Beautiful flavours. Made fresh.'}
+          </p>
         </div>
+
+        <p className="menu-result-count" aria-live="polite">
+          {filteredItems.length} meal
+          {filteredItems.length === 1 ? '' : 's'} found
+        </p>
 
         <div className="menu-grid">
           {filteredItems.map((item) => (
             <article className="menu-card" key={item.id}>
               <div className="menu-card-image">
-                <img src={item.image} alt={item.name} />
+                <SmartImage
+                  src={item.image}
+                  alt={item.name}
+                  width="900"
+                  height="680"
+                  loading="lazy"
+                />
 
                 {!item.available && (
                   <span className="unavailable-label">
@@ -91,9 +106,14 @@ function MenuSection({ activeCategory, onAddToCart }) {
                   <button
                     type="button"
                     disabled={!item.available}
-                    onClick={() => onAddToCart(item)}
+                    onClick={() => handleAdd(item)}
+                    aria-label={`Add ${item.name} to order`}
                   >
-                    {item.available ? 'Add to order' : 'Unavailable'}
+                    {item.available
+                      ? addedItemId === item.id
+                        ? 'Added to cart'
+                        : 'Add to order'
+                      : 'Unavailable'}
                   </button>
                 </div>
               </div>
@@ -102,7 +122,15 @@ function MenuSection({ activeCategory, onAddToCart }) {
         </div>
 
         {filteredItems.length === 0 && (
-          <p>No meals are available in this category yet.</p>
+          <div className="menu-empty">
+            <h3>No meals found</h3>
+            <p>Try a different search or browse another category.</p>
+            {normalizedQuery && (
+              <button type="button" onClick={onClearSearch}>
+                Clear search
+              </button>
+            )}
+          </div>
         )}
       </div>
     </section>

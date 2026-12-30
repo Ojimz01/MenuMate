@@ -1,21 +1,16 @@
-
 import './Footer.css'
 
 function Footer() {
   return (
     <footer className="footer" id="contact">
       <div className="container">
-
         <div className="footer-main">
-
           <div className="footer-brand">
             <a href="/" className="footer-logo">
               MenuMate<span>.</span>
             </a>
-
             <p>
-              Good food, thoughtfully prepared.
-              Made for moments worth sharing.
+              A clear restaurant menu and ordering experience for everyday meals.
             </p>
           </div>
 
@@ -23,33 +18,26 @@ function Footer() {
             <h3>Explore</h3>
             <a href="/">Home</a>
             <a href="#menu">Our Menu</a>
-            <a href="#about">About Us</a>
+            <a href="#about">About MenuMate</a>
           </div>
 
           <div className="footer-links">
-            <h3>Get in touch</h3>
-            <a href="mailto:hello@menumate.com">
-              hello@menumate.com
-            </a>
-            <a href="tel:+2348000000000">
-              +234 800 000 0000
-            </a>
+            <h3>Contact</h3>
+            <p>Contact details are being updated.</p>
+            <a href="#menu">Browse the menu</a>
           </div>
 
           <div className="footer-links">
-            <h3>Opening hours</h3>
-            <p>Monday – Saturday</p>
-            <p>9:00 AM – 9:00 PM</p>
-            <p>Sunday: 12:00 PM – 8:00 PM</p>
+            <h3>Delivery</h3>
+            <p>Delivery fees are pending configuration.</p>
+            <p>Restaurant submission and delivery tracking are not connected yet.</p>
           </div>
-
         </div>
 
         <div className="footer-bottom">
           <p>© {new Date().getFullYear()} MenuMate. All rights reserved.</p>
-          <span>Made with care.</span>
+          <span>Made for better meal choices.</span>
         </div>
-
       </div>
     </footer>
   )

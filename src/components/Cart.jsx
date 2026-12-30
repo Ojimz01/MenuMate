@@ -1,4 +1,5 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import SmartImage from './SmartImage'
 import './Cart.css'
 
 function formatPrice(price) {
@@ -13,23 +14,61 @@ function Cart({
   onRemove,
   onCheckout,
 }) {
+  const panelRef = useRef(null)
+  const closeButtonRef = useRef(null)
+  const onCloseRef = useRef(onClose)
   const subtotal = items.reduce(
     (total, item) => total + item.price * item.quantity,
     0
   )
 
   useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
+
+  useEffect(() => {
+    const previousActiveElement = document.activeElement
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    closeButtonRef.current?.focus()
+
     function handleKeyDown(event) {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape') onCloseRef.current()
+
+      if (event.key === 'Tab' && panelRef.current) {
+        const focusableElements = panelRef.current.querySelectorAll(
+          'button:not([disabled]), a[href], input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+        const firstElement = focusableElements[0]
+        const lastElement = focusableElements[focusableElements.length - 1]
+
+        if (!firstElement || !lastElement) return
+
+        if (event.shiftKey && document.activeElement === firstElement) {
+          event.preventDefault()
+          lastElement.focus()
+        } else if (
+          !event.shiftKey &&
+          document.activeElement === lastElement
+        ) {
+          event.preventDefault()
+          firstElement.focus()
+        }
+      }
     }
 
     window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [onClose])
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+      document.body.style.overflow = previousOverflow
+      previousActiveElement?.focus()
+    }
+  }, [])
 
   return (
     <div className="cart-backdrop" onClick={onClose}>
       <aside
+        ref={panelRef}
         className="cart-panel"
         role="dialog"
         aria-modal="true"
@@ -43,6 +82,7 @@ function Cart({
           </div>
 
           <button
+            ref={closeButtonRef}
             type="button"
             className="cart-close"
             onClick={onClose}
@@ -54,7 +94,11 @@ function Cart({
 
         {items.length === 0 ? (
           <div className="cart-empty">
-            <span className="cart-empty-icon">0</span>
+            <span className="cart-empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M4 7h16l-1.2 12H5.2L4 7Zm4 0a4 4 0 0 1 8 0" />
+              </svg>
+            </span>
             <h3>Your cart is empty</h3>
             <p>Add a meal from our menu to start your order.</p>
             <button type="button" onClick={onClose}>
@@ -66,7 +110,13 @@ function Cart({
             <div className="cart-items">
               {items.map((item) => (
                 <article className="cart-item" key={item.id}>
-                  <img src={item.image} alt="" />
+                  <SmartImage
+                    src={item.image}
+                    alt={item.name}
+                    width="92"
+                    height="92"
+                    loading="lazy"
+                  />
 
                   <div className="cart-item-details">
                     <div className="cart-item-heading">
@@ -107,6 +157,7 @@ function Cart({
                         type="button"
                         className="remove-button"
                         onClick={() => onRemove(item.id)}
+                        aria-label={`Remove ${item.name} from cart`}
                       >
                         Remove
                       </button>

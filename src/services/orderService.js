@@ -27,14 +27,15 @@ export function createOrderRequest({ customer, items, subtotal }) {
 }
 
 export function savePendingOrder(orderRequest) {
-  let storedOrders = []
+  let storedOrders
 
   try {
     const storedValue = window.localStorage.getItem(STORAGE_KEY)
     storedOrders = storedValue ? JSON.parse(storedValue) : []
   } catch (error) {
     throw new Error(
-      `Could not read saved order requests: ${error.message}`
+      `Could not read saved order requests: ${error.message}`,
+      { cause: error }
     )
   }
 
@@ -49,7 +50,8 @@ export function savePendingOrder(orderRequest) {
     )
   } catch (error) {
     throw new Error(
-      `Could not save this order request: ${error.message}`
+      `Could not save this order request: ${error.message}`,
+      { cause: error }
     )
   }
 

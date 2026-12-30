@@ -1,34 +1,21 @@
-
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap');
-
 :root {
-  /* Brand colours */
   --color-primary: #123B32;
   --color-background: #F7F3EA;
   --color-accent: #C5A46D;
   --color-text: #252824;
   --color-muted: #77776F;
-
-  /* Surface colours */
   --color-white: #FFFFFF;
   --color-border: #E7E1D6;
-
-  /* Typography */
   --font-heading: 'Playfair Display', Georgia, serif;
   --font-body: 'DM Sans', sans-serif;
-
-  /* Layout */
   --container-width: 1200px;
   --section-spacing: 80px;
-
-  /* Effects */
   --shadow: 0 8px 30px rgba(37, 40, 36, 0.08);
   --radius: 12px;
 
   font-family: var(--font-body);
   color: var(--color-text);
   background: var(--color-background);
-
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -86,9 +73,42 @@ h4 {
   color: var(--color-primary);
 }
 
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid rgba(197, 164, 109, 0.75);
+  outline-offset: 3px;
+}
+
+section[id],
+footer[id] {
+  scroll-margin-top: 90px;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-primary);
+}
+
 #root {
   min-height: 100vh;
   width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
 
 @media (max-width: 768px) {

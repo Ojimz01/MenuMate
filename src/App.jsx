@@ -1,5 +1,4 @@
-
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
@@ -10,58 +9,142 @@ import Footer from './components/Footer'
 import Cart from './components/Cart'
 import Checkout from './components/Checkout'
 import { savePendingOrder } from './services/orderService'
+import { menuItems } from './data/menuItems'
 import './App.css'
+
+const CART_STORAGE_KEY = 'menumate_cart'
+
+function loadCartState() {
+  try {
+    const storedValue = window.localStorage.getItem(CART_STORAGE_KEY)
+    if (!storedValue) return { items: [], error: '' }
+
+    const storedItems = JSON.parse(storedValue)
+    if (!Array.isArray(storedItems)) {
+      throw new Error('Saved cart data is invalid.')
+    }
+
+    const items = storedItems.flatMap((storedItem) => {
+      const menuItem = menuItems.find(
+        (item) => item.id === storedItem?.id
+      )
+      const quantity = Number(storedItem?.quantity)
+
+      if (
+        !menuItem ||
+        !menuItem.available ||
+        !Number.isInteger(quantity) ||
+        quantity < 1 ||
+        quantity > 99
+      ) {
+        return []
+      }
+
+      return [{ ...menuItem, quantity }]
+    })
+
+    return { items, error: '' }
+  } catch (error) {
+    console.error('Could not load the saved cart.', error)
+    return {
+      items: [],
+      error: 'Your saved cart could not be restored. You can add meals again.',
+    }
+  }
+}
 
 function App() {
   const [activeCategory, setActiveCategory] = useState('All')
-  const [cartItems, setCartItems] = useState([])
+  const [searchQuery, setSearchQuery] = useState('')
+  const [cartState, setCartState] = useState(loadCartState)
+  const [storageWarning, setStorageWarning] = useState(cartState.error)
   const [isCartOpen, setIsCartOpen] = useState(false)
-  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false)
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(
+    () => window.location.hash === '#checkout'
+  )
+
+  const cartItems = cartState.items
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        CART_STORAGE_KEY,
+        JSON.stringify(cartItems)
+      )
+    } catch (error) {
+      console.error('Could not save the cart.', error)
+      queueMicrotask(() =>
+        setStorageWarning(
+          'Your cart changes could not be saved on this device.'
+        )
+      )
+    }
+  }, [cartItems])
+
+  useEffect(() => {
+    function handleHashChange() {
+      setIsCheckoutOpen(window.location.hash === '#checkout')
+    }
+
+    window.addEventListener('hashchange', handleHashChange)
+    return () => window.removeEventListener('hashchange', handleHashChange)
+  }, [])
 
   function addToCart(item) {
     if (!item.available) return
 
-    setCartItems((currentItems) => {
+    setCartState((currentState) => {
+      const currentItems = currentState.items
       const existingItem = currentItems.find(
         (cartItem) => cartItem.id === item.id
       )
 
       if (existingItem) {
-        return currentItems.map((cartItem) =>
+        const items = currentItems.map((cartItem) =>
           cartItem.id === item.id
-            ? { ...cartItem, quantity: cartItem.quantity + 1 }
+            ? {
+                ...cartItem,
+                quantity: Math.min(cartItem.quantity + 1, 99),
+              }
             : cartItem
         )
+        return { ...currentState, items }
       }
 
-      return [...currentItems, { ...item, quantity: 1 }]
+      return {
+        ...currentState,
+        items: [...currentItems, { ...item, quantity: 1 }],
+      }
     })
   }
 
   function increaseQuantity(itemId) {
-    setCartItems((currentItems) =>
-      currentItems.map((item) =>
+    setCartState((currentState) => ({
+      ...currentState,
+      items: currentState.items.map((item) =>
         item.id === itemId
-          ? { ...item, quantity: item.quantity + 1 }
+          ? { ...item, quantity: Math.min(item.quantity + 1, 99) }
           : item
-      )
-    )
+      ),
+    }))
   }
 
   function decreaseQuantity(itemId) {
-    setCartItems((currentItems) =>
-      currentItems.map((item) =>
+    setCartState((currentState) => ({
+      ...currentState,
+      items: currentState.items.map((item) =>
         item.id === itemId && item.quantity > 1
           ? { ...item, quantity: item.quantity - 1 }
           : item
-      )
-    )
+      ),
+    }))
   }
 
   function removeFromCart(itemId) {
-    setCartItems((currentItems) =>
-      currentItems.filter((item) => item.id !== itemId)
-    )
+    setCartState((currentState) => ({
+      ...currentState,
+      items: currentState.items.filter((item) => item.id !== itemId),
+    }))
   }
 
   const cartCount = cartItems.reduce(
@@ -71,7 +154,13 @@ function App() {
 
   function openCheckout() {
     setIsCartOpen(false)
+    window.location.hash = 'checkout'
     setIsCheckoutOpen(true)
+  }
+
+  function closeCheckout() {
+    window.location.hash = ''
+    setIsCheckoutOpen(false)
   }
 
   function submitOrderRequest(orderRequest) {
@@ -82,7 +171,7 @@ function App() {
     return (
       <Checkout
         items={cartItems}
-        onBack={() => setIsCheckoutOpen(false)}
+        onBack={closeCheckout}
         onSubmitOrder={submitOrderRequest}
       />
     )
@@ -90,23 +179,35 @@ function App() {
 
   return (
     <div className="app">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
+
       <Navbar
         cartCount={cartCount}
         onCartClick={() => setIsCartOpen(true)}
       />
-      <Hero />
 
-      <Categories
-        activeCategory={activeCategory}
-        onCategoryChange={setActiveCategory}
-      />
+      <main id="main-content">
+        <Hero />
 
-      <MenuSection
-        activeCategory={activeCategory}
-        onAddToCart={addToCart}
-      />
+        <Categories
+          activeCategory={activeCategory}
+          onCategoryChange={setActiveCategory}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+        />
 
-      <About />
+        <MenuSection
+          activeCategory={activeCategory}
+          searchQuery={searchQuery}
+          onClearSearch={() => setSearchQuery('')}
+          onAddToCart={addToCart}
+        />
+
+        <About />
+      </main>
+
       <Footer />
 
       {isCartOpen && (
@@ -118,6 +219,12 @@ function App() {
           onRemove={removeFromCart}
           onCheckout={openCheckout}
         />
+      )}
+
+      {storageWarning && (
+        <div className="storage-warning" role="alert">
+          {storageWarning}
+        </div>
       )}
     </div>
   )

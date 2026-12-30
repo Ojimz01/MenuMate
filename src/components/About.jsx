@@ -1,41 +1,36 @@
-
+import SmartImage from './SmartImage'
 import './About.css'
 
 function About() {
   return (
     <section className="about-section" id="about">
       <div className="container about-content">
-
         <div className="about-image">
-          <img
-            src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=900"
-            alt="A welcoming restaurant dining space"
+          <SmartImage
+            src="https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=1100&q=82"
+            alt="A chef preparing fresh food in a kitchen"
+            width="1100"
+            height="820"
+            loading="lazy"
           />
         </div>
 
         <div className="about-text">
-          <span className="section-label">A LITTLE ABOUT US</span>
-
-          <h2>Good food brings people together.</h2>
-
+          <span className="section-label">ABOUT MENUMATE</span>
+          <h2>A simpler way to choose a meal.</h2>
           <p>
-            At MenuMate, we believe every meal should be
-            something to look forward to. From carefully
-            selected ingredients to thoughtfully prepared
-            dishes, we make every dining experience count.
+            MenuMate brings the restaurant menu, cart and delivery details into
+            one clear ordering experience. Browse, compare and build your order
+            without losing your place.
           </p>
-
           <p>
-            Whether you're stopping by for a quick meal or
-            sharing a moment with friends, there's always
-            something delicious waiting for you.
+            The checkout is designed to prepare delivery information for future
+            restaurant submission and verified payment integration.
           </p>
-
           <a href="#menu" className="about-button">
-            Discover our menu
+            Explore the menu
           </a>
         </div>
-
       </div>
     </section>
   )

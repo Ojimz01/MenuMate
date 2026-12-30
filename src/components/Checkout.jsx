@@ -39,7 +39,7 @@ function Checkout({ items, onBack, onSubmitOrder }) {
     if (form.fullName.trim().length < 2) {
       nextErrors.fullName = 'Enter your full name.'
     }
-    if (phoneDigits.length < 7) {
+    if (phoneDigits.length < 10) {
       nextErrors.phone = 'Enter a valid phone number.'
     }
     if (form.address.trim().length < 5) {
@@ -89,7 +89,10 @@ function Checkout({ items, onBack, onSubmitOrder }) {
 
   if (submittedOrder) {
     return (
-      <main className="checkout-page">
+      <main id="main-content" className="checkout-page">
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
         <div className="checkout-confirmation container">
           <span className="section-label">ORDER REQUEST PREPARED</span>
           <h1>Thank you, {submittedOrder.customer.fullName}.</h1>
@@ -114,7 +117,10 @@ function Checkout({ items, onBack, onSubmitOrder }) {
   }
 
   return (
-    <main className="checkout-page">
+    <main id="main-content" className="checkout-page">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       <header className="checkout-topbar">
         <div className="container checkout-topbar-content">
           <button type="button" onClick={onBack}>
@@ -152,6 +158,7 @@ function Checkout({ items, onBack, onSubmitOrder }) {
                   id="fullName"
                   name="fullName"
                   value={form.fullName}
+                  autoComplete="name"
                   onChange={handleChange}
                   aria-invalid={Boolean(errors.fullName)}
                   aria-describedby={errors.fullName ? 'fullName-error' : undefined}
@@ -169,6 +176,7 @@ function Checkout({ items, onBack, onSubmitOrder }) {
                   id="phone"
                   name="phone"
                   type="tel"
+                  autoComplete="tel"
                   value={form.phone}
                   onChange={handleChange}
                   aria-invalid={Boolean(errors.phone)}
@@ -187,6 +195,7 @@ function Checkout({ items, onBack, onSubmitOrder }) {
                   id="address"
                   name="address"
                   value={form.address}
+                  autoComplete="street-address"
                   onChange={handleChange}
                   aria-invalid={Boolean(errors.address)}
                   aria-describedby={errors.address ? 'address-error' : undefined}
@@ -204,6 +213,7 @@ function Checkout({ items, onBack, onSubmitOrder }) {
                   id="city"
                   name="city"
                   value={form.city}
+                  autoComplete="address-level2"
                   onChange={handleChange}
                   aria-invalid={Boolean(errors.city)}
                   aria-describedby={errors.city ? 'city-error' : undefined}
@@ -224,6 +234,7 @@ function Checkout({ items, onBack, onSubmitOrder }) {
                   name="instructions"
                   rows="4"
                   value={form.instructions}
+                  autoComplete="off"
                   onChange={handleChange}
                 />
               </div>
