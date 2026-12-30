@@ -22,16 +22,21 @@ function MenuSection({
     []
   )
 
-  const filteredItems = menuItems.filter((item) => {
-    const categoryMatches =
-      activeCategory === 'All' || item.category === activeCategory
-    const searchMatches =
-      !normalizedQuery ||
-      `${item.name} ${item.description} ${item.category}`
-        .toLowerCase()
-        .includes(normalizedQuery)
-    return categoryMatches && searchMatches
-  })
+  const filteredItems = menuItems
+    .filter((item) => {
+      const categoryMatches =
+        activeCategory === 'All' || item.category === activeCategory
+      const searchMatches =
+        !normalizedQuery ||
+        `${item.name} ${item.description} ${item.category}`
+          .toLowerCase()
+          .includes(normalizedQuery)
+      return categoryMatches && searchMatches
+    })
+    .sort((firstItem, secondItem) => {
+      if (firstItem.featured === secondItem.featured) return 0
+      return firstItem.featured ? -1 : 1
+    })
 
   function handleAdd(item) {
     onAddToCart(item)
@@ -87,6 +92,9 @@ function MenuSection({
                   <span className="unavailable-label">
                     Currently unavailable
                   </span>
+                )}
+                {item.featured && (
+                  <span className="featured-label">Featured</span>
                 )}
               </div>
 

@@ -2,12 +2,14 @@ import './Categories.css'
 
 const categories = [
   'All',
-  'Breakfast',
-  'Starters',
-  'Main Meals',
-  'Sides',
-  'Desserts',
+  'Nigerian',
+  'Rice',
+  'Swallow',
+  'Grills',
+  'Fast Food',
   'Drinks',
+  'Desserts',
+  'Main Meals',
 ]
 
 function Categories({
