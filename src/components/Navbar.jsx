@@ -1,7 +1,7 @@
 
 import './Navbar.css'
 
-function Navbar() {
+function Navbar({ cartCount, onCartClick }) {
   return (
     <header className="navbar">
       <div className="container navbar-content">
@@ -17,9 +17,14 @@ function Navbar() {
           <a href="#contact">Contact</a>
         </nav>
 
-        <button className="cart-button" type="button">
+        <button
+          className="cart-button"
+          type="button"
+          onClick={onCartClick}
+          aria-label={`Open cart with ${cartCount} items`}
+        >
           <span>Cart</span>
-          <span className="cart-count">0</span>
+          <span className="cart-count">{cartCount}</span>
         </button>
 
       </div>

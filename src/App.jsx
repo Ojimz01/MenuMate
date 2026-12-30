@@ -7,14 +7,71 @@ import Categories from './components/Categories'
 import MenuSection from './components/MenuSection'
 import About from './components/About'
 import Footer from './components/Footer'
+import Cart from './components/Cart'
 import './App.css'
 
 function App() {
   const [activeCategory, setActiveCategory] = useState('All')
+  const [cartItems, setCartItems] = useState([])
+  const [isCartOpen, setIsCartOpen] = useState(false)
+
+  function addToCart(item) {
+    if (!item.available) return
+
+    setCartItems((currentItems) => {
+      const existingItem = currentItems.find(
+        (cartItem) => cartItem.id === item.id
+      )
+
+      if (existingItem) {
+        return currentItems.map((cartItem) =>
+          cartItem.id === item.id
+            ? { ...cartItem, quantity: cartItem.quantity + 1 }
+            : cartItem
+        )
+      }
+
+      return [...currentItems, { ...item, quantity: 1 }]
+    })
+  }
+
+  function increaseQuantity(itemId) {
+    setCartItems((currentItems) =>
+      currentItems.map((item) =>
+        item.id === itemId
+          ? { ...item, quantity: item.quantity + 1 }
+          : item
+      )
+    )
+  }
+
+  function decreaseQuantity(itemId) {
+    setCartItems((currentItems) =>
+      currentItems.map((item) =>
+        item.id === itemId && item.quantity > 1
+          ? { ...item, quantity: item.quantity - 1 }
+          : item
+      )
+    )
+  }
+
+  function removeFromCart(itemId) {
+    setCartItems((currentItems) =>
+      currentItems.filter((item) => item.id !== itemId)
+    )
+  }
+
+  const cartCount = cartItems.reduce(
+    (total, item) => total + item.quantity,
+    0
+  )
 
   return (
     <div className="app">
-      <Navbar />
+      <Navbar
+        cartCount={cartCount}
+        onCartClick={() => setIsCartOpen(true)}
+      />
       <Hero />
 
       <Categories
@@ -22,10 +79,23 @@ function App() {
         onCategoryChange={setActiveCategory}
       />
 
-      <MenuSection activeCategory={activeCategory} />
+      <MenuSection
+        activeCategory={activeCategory}
+        onAddToCart={addToCart}
+      />
 
       <About />
       <Footer />
+
+      {isCartOpen && (
+        <Cart
+          items={cartItems}
+          onClose={() => setIsCartOpen(false)}
+          onIncrease={increaseQuantity}
+          onDecrease={decreaseQuantity}
+          onRemove={removeFromCart}
+        />
+      )}
     </div>
   )
 }

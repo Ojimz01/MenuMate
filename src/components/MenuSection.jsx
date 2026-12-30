@@ -39,7 +39,7 @@ const menuItems = [
   },
 ]
 
-function MenuSection({ activeCategory }) {
+function MenuSection({ activeCategory, onAddToCart }) {
   const filteredItems =
     activeCategory === 'All'
       ? menuItems
@@ -91,6 +91,7 @@ function MenuSection({ activeCategory }) {
                   <button
                     type="button"
                     disabled={!item.available}
+                    onClick={() => onAddToCart(item)}
                   >
                     {item.available ? 'Add to order' : 'Unavailable'}
                   </button>
