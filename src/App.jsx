@@ -8,7 +8,6 @@ import About from './components/About'
 import Footer from './components/Footer'
 import Cart from './components/Cart'
 import Checkout from './components/Checkout'
-import { savePendingOrder } from './services/orderService'
 import { menuItems } from './data/menuItems'
 import './App.css'
 
@@ -25,9 +24,7 @@ function loadCartState() {
     }
 
     const items = storedItems.flatMap((storedItem) => {
-      const menuItem = menuItems.find(
-        (item) => item.id === storedItem?.id
-      )
+      const menuItem = menuItems.find((item) => item.id === storedItem?.id)
       const quantity = Number(storedItem?.quantity)
 
       if (
@@ -67,16 +64,11 @@ function App() {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(
-        CART_STORAGE_KEY,
-        JSON.stringify(cartItems)
-      )
+      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems))
     } catch (error) {
       console.error('Could not save the cart.', error)
       queueMicrotask(() =>
-        setStorageWarning(
-          'Your cart changes could not be saved on this device.'
-        )
+        setStorageWarning('Your cart changes could not be saved on this device.')
       )
     }
   }, [cartItems])
@@ -95,9 +87,7 @@ function App() {
 
     setCartState((currentState) => {
       const currentItems = currentState.items
-      const existingItem = currentItems.find(
-        (cartItem) => cartItem.id === item.id
-      )
+      const existingItem = currentItems.find((cartItem) => cartItem.id === item.id)
 
       if (existingItem) {
         const items = currentItems.map((cartItem) =>
@@ -122,9 +112,7 @@ function App() {
     setCartState((currentState) => ({
       ...currentState,
       items: currentState.items.map((item) =>
-        item.id === itemId
-          ? { ...item, quantity: Math.min(item.quantity + 1, 99) }
-          : item
+        item.id === itemId ? { ...item, quantity: Math.min(item.quantity + 1, 99) } : item
       ),
     }))
   }
@@ -147,10 +135,11 @@ function App() {
     }))
   }
 
-  const cartCount = cartItems.reduce(
-    (total, item) => total + item.quantity,
-    0
-  )
+  function clearCart() {
+    setCartState({ items: [], error: '' })
+  }
+
+  const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0)
 
   function openCheckout() {
     setIsCartOpen(false)
@@ -163,8 +152,8 @@ function App() {
     setIsCheckoutOpen(false)
   }
 
-  function submitOrderRequest(orderRequest) {
-    return savePendingOrder(orderRequest)
+  function handleOrderSuccess() {
+    clearCart()
   }
 
   if (isCheckoutOpen) {
@@ -172,7 +161,7 @@ function App() {
       <Checkout
         items={cartItems}
         onBack={closeCheckout}
-        onSubmitOrder={submitOrderRequest}
+        onOrderSuccess={handleOrderSuccess}
       />
     )
   }
@@ -183,10 +172,7 @@ function App() {
         Skip to main content
       </a>
 
-      <Navbar
-        cartCount={cartCount}
-        onCartClick={() => setIsCartOpen(true)}
-      />
+      <Navbar cartCount={cartCount} onCartClick={() => setIsCartOpen(true)} />
 
       <main id="main-content">
         <Hero />

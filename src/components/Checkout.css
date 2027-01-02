@@ -281,6 +281,12 @@
   background: var(--color-white);
 }
 
+.checkout-notice-warning {
+  margin: 0 0 24px;
+  border-color: #e4d2a8;
+  background: #fbf6ea;
+}
+
 .checkout-notice strong {
   color: var(--color-primary);
 }
@@ -290,6 +296,31 @@
   color: var(--color-muted);
   font-size: 13px;
   line-height: 1.7;
+}
+
+.checkout-confirmation-details {
+  margin: 20px 0 8px;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-white);
+}
+.checkout-confirmation-details p {
+  margin: 0 0 8px;
+  color: var(--color-text);
+  font-size: 14px;
+}
+.checkout-confirmation-details p:last-child { margin-bottom: 0; }
+
+.checkout-summary-empty {
+  color: var(--color-muted);
+  font-size: 14px;
+  padding: 16px 0;
+}
+
+.submit-order-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
 }
 
 @media (max-width: 820px) {

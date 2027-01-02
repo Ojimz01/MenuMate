@@ -19,13 +19,11 @@ function About() {
           <span className="section-label">ABOUT MENUMATE</span>
           <h2>A simpler way to choose a meal.</h2>
           <p>
-            MenuMate brings the restaurant menu, cart and delivery details into
-            one clear ordering experience. Browse, compare and build your order
-            without losing your place.
+            MenuMate brings the menu, your cart, and delivery details into one place.
+            Browse at your own pace, see what each dish costs, and build your order without losing your place.
           </p>
           <p>
-            The checkout is designed to prepare delivery information for future
-            restaurant submission and verified payment integration.
+            We cook with care and keep the ordering simple ? so you can spend less time figuring things out and more time enjoying your meal.
           </p>
           <a href="#menu" className="about-button">
             Explore the menu

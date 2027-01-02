@@ -1,9 +1,9 @@
-import { useEffect, useRef } from 'react'
+﻿import { useEffect, useRef } from 'react'
 import SmartImage from './SmartImage'
 import './Cart.css'
 
 function formatPrice(price) {
-  return `₦${price.toLocaleString('en-NG')}`
+  return `NGN ${price.toLocaleString('en-NG')}`
 }
 
 function Cart({
@@ -61,7 +61,9 @@ function Cart({
     return () => {
       window.removeEventListener('keydown', handleKeyDown)
       document.body.style.overflow = previousOverflow
-      previousActiveElement?.focus()
+      if (previousActiveElement instanceof HTMLElement) {
+        previousActiveElement.focus()
+      }
     }
   }, [])
 
@@ -88,7 +90,7 @@ function Cart({
             onClick={onClose}
             aria-label="Close cart"
           >
-            ×
+            &times;
           </button>
         </header>
 
@@ -139,7 +141,7 @@ function Cart({
                           disabled={item.quantity === 1}
                           aria-label={`Decrease ${item.name} quantity`}
                         >
-                          −
+                          &minus;
                         </button>
                         <span aria-label={`${item.quantity} in cart`}>
                           {item.quantity}
@@ -172,7 +174,7 @@ function Cart({
                 <span>Subtotal</span>
                 <strong>{formatPrice(subtotal)}</strong>
               </div>
-              <p>Delivery fee is pending configuration.</p>
+              <p>Delivery fee will be confirmed by the restaurant before dispatch.</p>
               <button
                 type="button"
                 className="checkout-button"

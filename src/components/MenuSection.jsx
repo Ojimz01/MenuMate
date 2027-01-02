@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+﻿import { useEffect, useRef, useState } from 'react'
 import { menuItems } from '../data/menuItems'
 import SmartImage from './SmartImage'
 import './MenuSection.css'
@@ -66,8 +66,7 @@ function MenuSection({
 
           <p>
             {normalizedQuery
-              ? `Meals matching “${searchQuery.trim()}”`
-              : 'Good ingredients. Beautiful flavours. Made fresh.'}
+              ? `Showing meals matching "${searchQuery.trim()}"`: 'Good ingredients. Beautiful flavours. Made fresh.'}
           </p>
         </div>
 
@@ -107,9 +106,7 @@ function MenuSection({
                 <p>{item.description}</p>
 
                 <div className="menu-card-bottom">
-                  <strong>
-                    ₦{item.price.toLocaleString('en-NG')}
-                  </strong>
+                  <strong>{`NGN ${item.price.toLocaleString('en-NG')}`}</strong>
 
                   <button
                     type="button"
@@ -146,3 +143,4 @@ function MenuSection({
 }
 
 export default MenuSection
+

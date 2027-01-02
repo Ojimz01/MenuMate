@@ -87,3 +87,9 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+.footer-note {
+  font-size: 12px;
+  opacity: 0.85;
+}

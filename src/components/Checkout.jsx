@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { createOrderRequest } from '../services/orderService'
+import { createOrderRequest, submitOrder, isOrderSubmissionEnabled, saveOrderDraft } from '../services/orderService'
+import { getDeliveryFee, siteConfig } from '../config/site'
 import './Checkout.css'
 
 function formatPrice(price) {
-  return `₦${price.toLocaleString('en-NG')}`
+  return `NGN ${price.toLocaleString('en-NG')}`
 }
 
 const initialForm = {
@@ -14,16 +15,19 @@ const initialForm = {
   instructions: '',
 }
 
-function Checkout({ items, onBack, onSubmitOrder }) {
+function Checkout({ items, onBack, onOrderSuccess }) {
   const [form, setForm] = useState(initialForm)
   const [errors, setErrors] = useState({})
   const [submitError, setSubmitError] = useState('')
   const [submittedOrder, setSubmittedOrder] = useState(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const subtotal = items.reduce(
     (total, item) => total + item.price * item.quantity,
     0
   )
+  const delivery = getDeliveryFee(subtotal)
+  const canSubmit = isOrderSubmissionEnabled()
 
   function handleChange(event) {
     const { name, value } = event.target
@@ -39,21 +43,24 @@ function Checkout({ items, onBack, onSubmitOrder }) {
     if (form.fullName.trim().length < 2) {
       nextErrors.fullName = 'Enter your full name.'
     }
-    if (phoneDigits.length < 10) {
-      nextErrors.phone = 'Enter a valid phone number.'
+    if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+      nextErrors.phone = 'Enter a valid phone number (10 to 15 digits).'
     }
-    if (form.address.trim().length < 5) {
-      nextErrors.address = 'Enter your delivery address.'
+    if (form.address.trim().length < 8) {
+      nextErrors.address = 'Enter your delivery address, including street details.'
     }
     if (form.city.trim().length < 2) {
       nextErrors.city = 'Enter your city or area.'
+    }
+    if (form.instructions.trim().length > 300) {
+      nextErrors.instructions = 'Delivery instructions should be under 300 characters.'
     }
 
     setErrors(nextErrors)
     return Object.keys(nextErrors).length === 0
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     setSubmitError('')
 
@@ -62,6 +69,31 @@ function Checkout({ items, onBack, onSubmitOrder }) {
       return
     }
     if (!validate()) return
+
+    if (!canSubmit) {
+      // Save a local draft so the customer doesn't lose their details, but be honest.
+      const draft = createOrderRequest({
+        customer: {
+          fullName: form.fullName.trim(),
+          phone: form.phone.trim(),
+          address: form.address.trim(),
+          city: form.city.trim(),
+          instructions: form.instructions.trim(),
+        },
+        items,
+        subtotal,
+        deliveryFee: delivery.amount,
+      })
+      try {
+        saveOrderDraft({ ...draft, status: 'draft_not_submitted' })
+      } catch {
+        // ignore storage errors; we still show the honest message below
+      }
+      setSubmitError(
+        'Online ordering is not connected yet, so this order was not sent to the restaurant. Please call or message the restaurant to place your order.'
+      )
+      return
+    }
 
     const orderRequest = createOrderRequest({
       customer: {
@@ -73,17 +105,28 @@ function Checkout({ items, onBack, onSubmitOrder }) {
       },
       items,
       subtotal,
+      deliveryFee: delivery.amount,
     })
 
+    setIsSubmitting(true)
     try {
-      const savedOrder = onSubmitOrder(orderRequest)
+      const savedOrder = await submitOrder(orderRequest)
       setSubmittedOrder(savedOrder)
+      onOrderSuccess()
     } catch (error) {
+      // Save draft locally so details aren't lost, but report the failure honestly.
+      try {
+        saveOrderDraft({ ...orderRequest, status: 'submit_failed' })
+      } catch {
+        /* ignore */
+      }
       setSubmitError(
         error instanceof Error
           ? error.message
-          : 'Could not save this order request.'
+          : 'Could not submit this order. Please try again.'
       )
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
@@ -94,19 +137,16 @@ function Checkout({ items, onBack, onSubmitOrder }) {
           Skip to main content
         </a>
         <div className="checkout-confirmation container">
-          <span className="section-label">ORDER REQUEST PREPARED</span>
+          <span className="section-label">ORDER RECEIVED</span>
           <h1>Thank you, {submittedOrder.customer.fullName}.</h1>
           <p>
-            Your order request has been saved on this device with reference{' '}
+            Your order was sent to the restaurant. Your reference is{' '}
             <strong>{submittedOrder.id}</strong>.
           </p>
-          <div className="checkout-notice">
-            <strong>Restaurant submission and payment are not connected yet.</strong>
-            <p>
-              This request has not been sent to the restaurant and has not been
-              paid. Delivery fee, payment, delivery confirmation and tracking
-              will be added when their integrations are configured.
-            </p>
+          <div className="checkout-confirmation-details">
+            <p><strong>Phone:</strong> {submittedOrder.customer.phone}</p>
+            <p><strong>Deliver to:</strong> {submittedOrder.customer.address}, {submittedOrder.customer.city}</p>
+            <p><strong>Total:</strong> {submittedOrder.finalTotal !== null ? formatPrice(submittedOrder.finalTotal) : formatPrice(submittedOrder.subtotal)}</p>
           </div>
           <button type="button" onClick={onBack}>
             Return to MenuMate
@@ -124,12 +164,12 @@ function Checkout({ items, onBack, onSubmitOrder }) {
       <header className="checkout-topbar">
         <div className="container checkout-topbar-content">
           <button type="button" onClick={onBack}>
-            ← Back to MenuMate
+            ? Back to MenuMate
           </button>
-          <a href="/" className="checkout-logo">
+          <a href="/" className="checkout-logo" onClick={(e) => { e.preventDefault(); onBack(); }}>
             MenuMate<span>.</span>
           </a>
-          <span>Secure checkout preparation</span>
+          <span>Delivery details</span>
         </div>
       </header>
 
@@ -138,9 +178,18 @@ function Checkout({ items, onBack, onSubmitOrder }) {
           <span className="section-label">DELIVERY DETAILS</span>
           <h1>Where should we bring your meal?</h1>
           <p className="checkout-intro">
-            Add your delivery information so your order request is ready for
-            future restaurant and payment integration.
+            Enter your delivery details below. We&apos;ll confirm the order total including delivery before it goes out.
           </p>
+
+          {!canSubmit && (
+            <div className="checkout-notice checkout-notice-warning" role="status">
+              <strong>Online ordering is not connected yet.</strong>
+              <p>
+                You can review your order here, but it cannot be sent to the restaurant from this website yet.
+                {siteConfig.phone ? ` To order now, please call ${siteConfig.phone}.` : ' Please contact the restaurant directly to place your order.'}
+              </p>
+            </div>
+          )}
 
           {items.length === 0 ? (
             <div className="checkout-empty">
@@ -162,9 +211,10 @@ function Checkout({ items, onBack, onSubmitOrder }) {
                   onChange={handleChange}
                   aria-invalid={Boolean(errors.fullName)}
                   aria-describedby={errors.fullName ? 'fullName-error' : undefined}
+                  required
                 />
                 {errors.fullName && (
-                  <span id="fullName-error" className="field-error">
+                  <span id="fullName-error" className="field-error" role="alert">
                     {errors.fullName}
                   </span>
                 )}
@@ -177,13 +227,16 @@ function Checkout({ items, onBack, onSubmitOrder }) {
                   name="phone"
                   type="tel"
                   autoComplete="tel"
+                  inputMode="tel"
+                  placeholder="e.g. 0801 234 5678"
                   value={form.phone}
                   onChange={handleChange}
                   aria-invalid={Boolean(errors.phone)}
                   aria-describedby={errors.phone ? 'phone-error' : undefined}
+                  required
                 />
                 {errors.phone && (
-                  <span id="phone-error" className="field-error">
+                  <span id="phone-error" className="field-error" role="alert">
                     {errors.phone}
                   </span>
                 )}
@@ -196,12 +249,14 @@ function Checkout({ items, onBack, onSubmitOrder }) {
                   name="address"
                   value={form.address}
                   autoComplete="street-address"
+                  placeholder="House number, street name"
                   onChange={handleChange}
                   aria-invalid={Boolean(errors.address)}
                   aria-describedby={errors.address ? 'address-error' : undefined}
+                  required
                 />
                 {errors.address && (
-                  <span id="address-error" className="field-error">
+                  <span id="address-error" className="field-error" role="alert">
                     {errors.address}
                   </span>
                 )}
@@ -217,9 +272,10 @@ function Checkout({ items, onBack, onSubmitOrder }) {
                   onChange={handleChange}
                   aria-invalid={Boolean(errors.city)}
                   aria-describedby={errors.city ? 'city-error' : undefined}
+                  required
                 />
                 {errors.city && (
-                  <span id="city-error" className="field-error">
+                  <span id="city-error" className="field-error" role="alert">
                     {errors.city}
                   </span>
                 )}
@@ -235,8 +291,16 @@ function Checkout({ items, onBack, onSubmitOrder }) {
                   rows="4"
                   value={form.instructions}
                   autoComplete="off"
+                  placeholder="Gate code, landmark, or a note for the rider"
                   onChange={handleChange}
+                  aria-invalid={Boolean(errors.instructions)}
+                  aria-describedby={errors.instructions ? 'instructions-error' : undefined}
                 />
+                {errors.instructions && (
+                  <span id="instructions-error" className="field-error" role="alert">
+                    {errors.instructions}
+                  </span>
+                )}
               </div>
 
               {submitError && (
@@ -245,12 +309,13 @@ function Checkout({ items, onBack, onSubmitOrder }) {
                 </div>
               )}
 
-              <button type="submit" className="submit-order-button">
-                Submit order request
+              <button type="submit" className="submit-order-button" disabled={isSubmitting}>
+                {isSubmitting ? 'Placing order...' : canSubmit ? 'Place order' : 'Check order details'}
               </button>
               <p className="checkout-payment-note">
-                No payment is collected. Payment and restaurant submission
-                integrations are pending.
+                {canSubmit
+                  ? 'Payment is collected by the restaurant on confirmation. You will not be charged on this page.'
+                  : 'No payment is collected on this page. Online order submission is not connected yet.'}
               </p>
             </form>
           )}
@@ -262,17 +327,21 @@ function Checkout({ items, onBack, onSubmitOrder }) {
             <h2>Your order</h2>
           </div>
 
-          {items.map((item) => (
-            <article className="checkout-summary-item" key={item.id}>
-              <div>
-                <h3>{item.name}</h3>
-                <p>
-                  {formatPrice(item.price)} × {item.quantity}
-                </p>
-              </div>
-              <strong>{formatPrice(item.price * item.quantity)}</strong>
-            </article>
-          ))}
+          {items.length === 0 ? (
+            <p className="checkout-summary-empty">No items in your cart yet.</p>
+          ) : (
+            items.map((item) => (
+              <article className="checkout-summary-item" key={item.id}>
+                <div>
+                  <h3>{item.name}</h3>
+                  <p>
+                    {formatPrice(item.price)} ? {item.quantity}
+                  </p>
+                </div>
+                <strong>{formatPrice(item.price * item.quantity)}</strong>
+              </article>
+            ))
+          )}
 
           <div className="checkout-totals">
             <div>
@@ -281,17 +350,28 @@ function Checkout({ items, onBack, onSubmitOrder }) {
             </div>
             <div>
               <span>Delivery fee</span>
-              <strong>Pending configuration</strong>
+              <strong>
+                {delivery.status === 'configured'
+                  ? delivery.amount === 0
+                    ? 'Free'
+                    : formatPrice(delivery.amount)
+                  : 'To be confirmed'}
+              </strong>
             </div>
             <div className="checkout-final-total">
-              <span>Final order total</span>
-              <strong>Pending delivery fee</strong>
+              <span>Total</span>
+              <strong>
+                {delivery.status === 'configured'
+                  ? formatPrice(subtotal + delivery.amount)
+                  : `${formatPrice(subtotal)} + delivery`}
+              </strong>
             </div>
           </div>
 
           <p className="checkout-total-note">
-            The numeric final total will be confirmed when a delivery fee
-            pricing rule is configured. No payment is collected at this stage.
+            {delivery.status === 'configured'
+              ? 'Delivery fee is calculated based on the current delivery settings.'
+              : 'The delivery fee will be confirmed by the restaurant before your order goes out.'}
           </p>
         </aside>
       </div>
